@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>VOID / FORM - Avant-Garde Studio</title>
+
+    
+
+    <!-- Tailwind CSS -->
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    
+
+    <!-- Google Fonts -->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=Manrope:wght@200;300;400;500&display=swap" rel="stylesheet">
+
+
+
+    <!-- GSAP & Lenis -->
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/ScrollTrigger.min.js"></script>
+
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+
+
+
+    <script>
+
+        tailwind.config = {
+
+            theme: {
+
+                extend: {
+
+                    colors: {
+
+                        'void': '#020202', /* Deepened Black */
+
+                        'bone': '#d4d4d4', /* Dimmed white */
+
+                        'graphite': '#1a1a1a',
+
+                        'acid': '#ccff00', /* Signature accent */
+
+                        'concrete': '#262626'
+
+                    },
+
+                    fontFamily: {
+
+                        'display': ['Syne', 'sans-serif'],
+
+                        'body': ['Manrope', 'sans-serif'],
+
+                    },
+
+                    letterSpacing: {
+
+                        'tightest': '-0.08em',
+
+                        'tighter': '-0.05em',
+
+                        'widest': '0.3em', 
+
+                    },
+
+                    backgroundImage: {
+
+                        'noise': "url('data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.75%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22 opacity=%220.1%22/%3E%3C/svg%3E')",
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    </script>
+
+
+
+    <style>
+
+        :root {
+
+            --cursor-size: 8px; 
+
+        }
+
+
+
+        body {
+
+            background-color: #020202;
+
+            color: #d4d4d4;
+
+            overflow-x: hidden;
+
+            cursor: none; /* Hide default cursor */
+
+        }
+
+
+
+        /* Smooth Scroll styling */
+
+        html.lenis { height: auto; }
+
+        .lenis.lenis-smooth { scroll-behavior: auto; }
+
+        .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+
+        .lenis.lenis-stopped { overflow: hidden; }
+
+
+
+        /* Custom Cursor */
+
+        #cursor {
+
+            position: fixed;
+
+            top: 0; left: 0;
+
+            width: var(--cursor-size); height: var(--cursor-size);
+
+            background-color: #ccff00;
+
+            border-radius: 50%;
+
+            pointer-events: none;
+
+            z-index: 9999;
+
+            transform: translate(-50%, -50%);
+
+            transition: width 0.4s cubic-bezier(0.19, 1, 0.22, 1), 
+
+                        height 0.4s cubic-bezier(0.19, 1, 0.22, 1),
+
+                        background-color 0.4s ease;
+
+            mix-blend-mode: difference;
+
+        }
+
+        
+
+        #cursor.hovered {
+
+            width: 80px; height: 80px;
+
+            background-color: transparent;
+
+            border: 1px solid #ccff00;
+
+            opacity: 1;
+
+            mix-blend-mode: normal;
+
+        }
+
+
+
+        /* Magnetic Effect Target */
+
+        .magnetic-wrap {
+
+            display: inline-block;
+
+            position: relative;
+
+        }
+
+
+
+        /* Noise Overlay - Subtler */
+
+        .noise-overlay {
+
+            position: fixed; top: 0; left: 0;
+
+            width: 100%; height: 100%;
+
+            pointer-events: none;
+
+            z-index: 9000;
+
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
+
+            opacity: 0.5;
+
+        }
+
+
+
+        /* Typography & Layout Utilities */
+
+        /* Clip path reveal for text */
+
+        .reveal-container {
+
+            overflow: hidden;
+
+            display: block;
+
+        }
+
+        .reveal-text {
+
+            transform: translateY(110%);
+
+            display: block;
+
+            will-change: transform;
+
+        }
+
+        
+
+        /* Image Interaction - Scale & Filter */
+
+        .img-mask {
+
+            overflow: hidden;
+
+            position: relative;
+
+        }
+
+        .img-mask img {
+
+            transform: scale(1.15); /* Start slightly zoomed for parallax reveal */
+
+            transition: transform 1.2s cubic-bezier(0.25, 1, 0.5, 1), filter 1s ease;
+
+            will-change: transform;
+
+            filter: grayscale(100%) brightness(0.8) contrast(1.1);
+
+        }
+
+        .chapter:hover .img-mask img {
+
+            transform: scale(1.05); /* Zoom out slightly on hover */
+
+            filter: grayscale(0%) brightness(1) contrast(1);
+
+        }
+
+
+
+        /* Scrollbar */
+
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+
+
+
+        .outline-text {
+
+            -webkit-text-stroke: 1px rgba(255,255,255,0.1);
+
+            color: transparent;
+
+        }
+
+        
+
+        .outline-text-hover {
+
+            -webkit-text-stroke: 1px rgba(255,255,255,0.3);
+
+            color: transparent;
+
+            transition: all 0.5s ease;
+
+        }
+
+        
+
+        .outline-text-hover:hover, .outline-text-hover.active {
+
+            -webkit-text-stroke: 0px;
+
+            color: #d4d4d4;
+
+            opacity: 1;
+
+        }
+
+        
+
+        /* Active State - Unmissable */
+
+        .silhouette-trigger.active {
+
+            opacity: 1 !important;
+
+            transform: translateX(1rem);
+
+            pointer-events: none;
+
+        }
+
+
+
+        /* Soft glow for accents */
+
+        .glow-accent {
+
+            text-shadow: 0 0 20px rgba(204, 255, 0, 0.3);
+
+        }
+
+        
+
+        /* Silhouette Transitions */
+
+        .silhouette-panel {
+
+            opacity: 0;
+
+            visibility: hidden;
+
+            /* No CSS transition for opacity/visibility - controlled by GSAP for total dominance */
+
+            position: absolute;
+
+            top: 0;
+
+            left: 0;
+
+            width: 100%;
+
+            height: 100%;
+
+        }
+
+        
+
+        /* Typography overrides for Cinematic Feel */
+
+        .killer-text {
+
+            font-kerning: none;
+
+            text-rendering: optimizeLegibility;
+
+        }
+
+    </style>
+
+</head>
+
+<body class="antialiased selection:bg-acid selection:text-void">
+
+
+
+    <!-- Custom Cursor -->
+
+    <div id="cursor"></div>
+
+    
+
+    <!-- Noise Grain -->
+
+    <div class="noise-overlay"></div>
+
+
+
+    <!-- Preloader -->
+
+    <div id="preloader" class="fixed inset-0 z-[10000] bg-void flex items-center justify-center">
+
+        <div class="text-acid font-display text-4xl md:text-6xl tracking-tighter mix-blend-difference overflow-hidden">
+
+            <span id="loader-progress" class="block">00</span>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- Navigation -->
+
+    <nav class="fixed top-0 left-0 w-full z-50 px-6 py-8 md:px-12 md:py-10 flex justify-between items-start mix-blend-difference text-bone pointer-events-none">
+
+        <div class="magnetic-wrap pointer-events-auto hover-trigger" data-cursor="link">
+
+            <a href="#" class="font-display font-bold text-xl md:text-2xl tracking-tightest block">VOID / FORM</a>
+
+        </div>
+
+        
+
+        <div class="hidden md:flex flex-col text-right text-[9px] tracking-widest gap-2 font-body text-gray-500 opacity-60">
+
+            <span>EST. 2024</span>
+
+            <span>TOKYO / PARIS</span>
+
+        </div>
+
+        <button class="md:hidden pointer-events-auto text-[9px] uppercase tracking-widest border border-bone/10 px-4 py-2 rounded-full text-gray-400 backdrop-blur-sm">Menu</button>
+
+    </nav>
+
+
+
+    <main id="main-content">
+
+        
+
+        <!-- HERO SECTION -->
+
+        <section class="relative h-screen w-full flex flex-col justify-center items-center overflow-hidden">
+
+            <!-- Background Abstract Visual - Parallax -->
+
+            <div class="absolute inset-0 z-0 opacity-40">
+
+                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=2864&auto=format&fit=crop" 
+
+                     class="w-full h-full object-cover filter grayscale contrast-125 brightness-50 hero-img" 
+
+                     alt="Hero Background">
+
+            </div>
+
+            
+
+            <div class="z-10 text-center flex flex-col items-center select-none relative mix-blend-screen">
+
+                <div class="reveal-container">
+
+                    <h1 class="font-display text-[17vw] leading-[0.8] tracking-tightest text-bone hero-reveal">
+
+                        SILENCE
+
+                    </h1>
+
+                </div>
+
+                <!-- Offset secondary text for depth -->
+
+                <div class="reveal-container -mt-[2vw] ml-[15vw]">
+
+                    <h1 class="font-display text-[17vw] leading-[0.8] tracking-tightest text-transparent outline-text hero-reveal opacity-50">
+
+                        DEAFENING
+
+                    </h1>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="absolute bottom-12 left-6 md:left-12 z-20 overflow-hidden">
+
+                <p class="font-body text-[9px] md:text-[10px] tracking-[0.35em] text-gray-500 max-w-[200px] uppercase leading-relaxed hero-sub opacity-0 translate-y-10">
+
+                    The absence of noise<br>is the presence of art.
+
+                </p>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- STUDIO ESSENCE (MANIFESTO) -->
+
+        <section class="min-h-screen bg-void flex items-center justify-center px-6 py-48 relative z-10">
+
+            <div class="max-w-6xl w-full">
+
+                <!-- Staggered Large Type -->
+
+                <div class="space-y-2 mb-32">
+
+                    <div class="reveal-container">
+
+                        <p class="font-display text-4xl md:text-8xl text-bone leading-none tracking-tightest manifesto-line">
+
+                            We do not dress bodies.
+
+                        </p>
+
+                    </div>
+
+                    <div class="reveal-container md:pl-24">
+
+                        <p class="font-display text-4xl md:text-8xl text-gray-700 leading-none tracking-tightest manifesto-line">
+
+                            We architecture presence.
+
+                        </p>
+
+                    </div>
+
+                    <div class="reveal-container md:pl-48">
+
+                        <p class="font-display text-4xl md:text-8xl text-bone leading-none tracking-tightest manifesto-line opacity-90">
+
+                            Fabric is our concrete.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-12 border-t border-white/5 pt-16">
+
+                    <div class="md:col-span-3">
+
+                        <span class="text-acid text-[9px] tracking-widest block opacity-70">01 — PHILOSOPHY</span>
+
+                    </div>
+
+                    <div class="md:col-span-6 md:col-start-6">
+
+                        <p class="font-body text-gray-500 text-lg md:text-2xl leading-loose font-light opacity-0 manifesto-body translate-y-8">
+
+                            Trends are for the desperate. Style is for the disciplined. 
+
+                            Our studio exists in the void between functionality and sculpture.
+
+                            <br><br>
+
+                            <span class="text-bone opacity-90 font-normal">Visual Authority.</span>
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- PRODUCT CHAPTERS -->
+
+        <section class="bg-void py-32 px-4 md:px-0 relative">
+
+            
+
+            <!-- Chapter 01: Hats -->
+
+            <div class="chapter relative mb-48 md:mb-64 group hover-trigger" data-cursor="view">
+
+                <div class="container mx-auto px-6 max-w-7xl">
+
+                    <div class="flex flex-col md:flex-row items-end justify-between border-b border-white/5 pb-8 mb-16">
+
+                        <span class="font-mono text-[9px] text-acid opacity-60 tracking-widest">CHAPTER 01</span>
+
+                        <h2 class="font-display text-6xl md:text-9xl text-bone uppercase tracking-tightest opacity-90 parallax-text" data-speed="0.1">Headwear</h2>
+
+                    </div>
+
+                    
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-24 items-start">
+
+                        <div class="md:col-span-5 md:col-start-2">
+
+                            <div class="img-mask aspect-[3/4] relative">
+
+                                <img src="https://images.unsplash.com/photo-1575713430154-15065c7c2595?q=80&w=2787&auto=format&fit=crop" 
+
+                                     alt="Avant Garde Hat" class="w-full h-full object-cover chapter-img">
+
+                                <div class="absolute bottom-8 left-8 font-mono text-[9px] text-gray-400 tracking-widest mix-blend-difference">
+
+                                    REF. H-001 // BRUTALIST BRIM
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="md:col-span-4 md:col-start-8 flex flex-col justify-end h-full pt-12 md:pt-32">
+
+                            <div class="reveal-container mb-8">
+
+                                <p class="font-display text-3xl text-bone tracking-tighter reveal-text">The Crown of Silence.</p>
+
+                            </div>
+
+                            <p class="font-body text-sm text-gray-500 leading-loose mb-12 font-light max-w-xs">
+
+                                Structured felt. Asymmetric profiles. Designed to obscure the gaze and sharpen the mind.
+
+                            </p>
+
+                            <a href="#" class="text-[9px] uppercase tracking-widest border-b border-white/10 pb-2 self-start hover:text-acid hover:border-acid transition-colors duration-500 text-gray-400">Explore Chapter</a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- Chapter 02: Sunglasses -->
+
+            <div class="chapter relative mb-48 md:mb-64 group hover-trigger" data-cursor="view">
+
+                <div class="container mx-auto px-6 max-w-7xl">
+
+                    <div class="flex flex-col md:flex-row items-end justify-between border-b border-white/5 pb-8 mb-16">
+
+                        <span class="font-mono text-[9px] text-acid opacity-60 tracking-widest">CHAPTER 02</span>
+
+                        <h2 class="font-display text-6xl md:text-9xl text-bone uppercase text-right w-full tracking-tightest opacity-90 parallax-text" data-speed="0.1">Vision</h2>
+
+                    </div>
+
+
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-24 items-center">
+
+                        <div class="md:col-span-4 md:col-start-2 order-2 md:order-1">
+
+                            <div class="bg-white/[0.02] p-12 backdrop-blur-sm">
+
+                                <h3 class="font-display text-4xl mb-4 text-bone tracking-tighter">Obsidian</h3>
+
+                                <p class="font-body text-[9px] text-gray-500 mb-10 tracking-widest">ACETATE / STEEL / VOID</p>
+
+                                <p class="font-body text-sm text-gray-500 leading-loose font-light">
+
+                                    Shields for the modern gladiator. 100% UV protection. 100% Soul protection.
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="md:col-span-6 md:col-start-7 order-1 md:order-2">
+
+                             <div class="img-mask aspect-[16/9] relative">
+
+                                <img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?q=80&w=2800&auto=format&fit=crop" 
+
+                                     alt="Sunglasses" class="w-full h-full object-cover chapter-img">
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- Chapter 03: Top Wear (The Composition) -->
+
+            <div class="chapter relative mb-32 group hover-trigger" data-cursor="view">
+
+                <div class="container mx-auto px-6 max-w-7xl">
+
+                    <div class="flex flex-col md:flex-row items-end justify-between border-b border-white/5 pb-8 mb-24">
+
+                        <span class="font-mono text-[9px] text-acid opacity-60 tracking-widest">CHAPTER 03</span>
+
+                        <h2 class="font-display text-6xl md:text-9xl text-bone uppercase tracking-tightest opacity-90 parallax-text" data-speed="0.1">Torso</h2>
+
+                    </div>
+
+
+
+                    <div class="relative w-full h-[140vh] md:h-[160vh]">
+
+                        <!-- Image 1 -->
+
+                        <div class="absolute top-0 left-0 md:left-[5%] w-[85%] md:w-[40%] aspect-[3/4] z-10 parallax-wrapper" data-speed="0.05">
+
+                             <div class="img-mask w-full h-full">
+
+                                <img src="https://images.unsplash.com/photo-1505022610485-0249ba5b3675?q=80&w=2940&auto=format&fit=crop" 
+
+                                     class="w-full h-full object-cover" alt="Shirt Detail">
+
+                            </div>
+
+                        </div>
+
+                        
+
+                        <!-- Typography Element - Deep Layer -->
+
+                        <div class="absolute top-[25%] left-[5%] md:left-[35%] z-0 pointer-events-none parallax-wrapper" data-speed="0.2">
+
+                            <span class="font-display text-[18vw] leading-none text-white/[0.03] block tracking-tightest">DRAPE</span>
+
+                        </div>
+
+
+
+                          <!-- Image 2 -->
+
+                        <div class="absolute bottom-0 right-0 md:right-[5%] w-[75%] md:w-[45%] aspect-[3/4] z-20 parallax-wrapper" data-speed="-0.05">
+
+                             <div class="img-mask w-full h-full shadow-2xl shadow-black">
+
+                                <img src="https://images.unsplash.com/photo-1485230946086-1d99d529a733?q=80&w=2866&auto=format&fit=crop" 
+
+                                     class="w-full h-full object-cover" alt="Texture">
+
+                            </div>
+
+                             <div class="absolute -left-16 bottom-16 hidden md:block">
+
+                                <p class="font-body text-[9px] tracking-widest -rotate-90 origin-bottom-right text-acid opacity-70">HEAVYWEIGHT COTTON</p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+        </section>
+
+
+
+        <!-- FEATURED PIECE (Cinematic) -->
+
+        <section class="h-screen w-full relative flex items-center justify-center overflow-hidden bg-void hover-trigger" data-cursor="expand">
+
+            <div class="absolute inset-0 z-0">
+
+                <img src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?q=80&w=2946&auto=format&fit=crop" 
+
+                     class="w-full h-full object-cover grayscale brightness-[0.3] scale-110 feature-img" alt="Featured">
+
+            </div>
+
+            <div class="z-10 text-center mix-blend-difference select-none">
+
+                <span class="block text-[9px] font-mono mb-8 tracking-widest opacity-60 text-bone">LIMITED EDITION</span>
+
+                <h2 class="font-display text-[12vw] leading-none text-bone opacity-90 tracking-tightest">THE COAT</h2>
+
+                <div class="mt-12 overflow-hidden h-8 flex justify-center">
+
+                     <p class="font-body text-[10px] tracking-[0.4em] uppercase translate-y-full animate-slide-up text-gray-300">Wool / Cashmere / Darkness</p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- PURE AESTHETIC SECTION -->
+
+        <section class="min-h-screen bg-void flex flex-col items-center justify-center relative overflow-hidden">
+
+             <!-- Subtle Ambient Light -->
+
+            <div class="absolute w-[60vw] h-[60vw] bg-acid rounded-full blur-[300px] opacity-[0.02] animate-pulse-slow pointer-events-none"></div>
+
+
+
+            <div class="z-10 text-center max-w-4xl px-6">
+
+                <p class="font-display text-4xl md:text-7xl text-transparent outline-text leading-tight mb-24 select-none tracking-tightest">
+
+                    TASTE IS NOT PURCHASED.
+
+                    <br>IT IS INHERITED.
+
+                </p>
+
+                <div class="w-[1px] h-32 bg-gradient-to-b from-acid/50 to-transparent mx-auto"></div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- THE SILHOUETTES SECTION (OMNISCALE UPGRADE) -->
+
+        <section id="silhouettes" class="relative min-h-[140vh] bg-void text-bone overflow-hidden py-32 z-10">
+
+            <!-- Background Grain Specific to this section -->
+
+            <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] pointer-events-none z-0"></div>
+
+
+
+            <div class="container mx-auto px-6 relative z-10 h-full flex flex-col">
+
+                
+
+                <!-- Section Header -->
+
+                <div class="mb-16 md:mb-24 reveal-container">
+
+                    <div class="flex items-center gap-4 mb-4 opacity-50">
+
+                        <div class="w-12 h-[1px] bg-acid"></div>
+
+                        <span class="font-mono text-[9px] tracking-widest uppercase text-acid">Section IV</span>
+
+                    </div>
+
+                    <h2 class="font-display text-[12vw] md:text-[10vw] leading-[0.8] tracking-tightest uppercase text-bone opacity-90">The Silhouettes</h2>
+
+                </div>
+
+
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:h-[80vh]">
+
+                    
+
+                    <!-- Editorial Selector (Left) -->
+
+                    <div class="lg:col-span-4 flex flex-col justify-center relative z-20">
+
+                        <div class="space-y-1 md:space-y-0 flex flex-col" id="silhouette-list">
+
+                            <!-- CATEGORIES: FIXED ORDER -->
+
+                            <button class="silhouette-trigger font-display text-4xl md:text-6xl text-left uppercase tracking-tighter outline-text-hover opacity-50 hover:opacity-100 py-2 active" data-cat="cap">Cap</button>
+
+                            <button class="silhouette-trigger font-display text-4xl md:text-6xl text-left uppercase tracking-tighter outline-text-hover opacity-50 hover:opacity-100 py-2" data-cat="goggles">Goggles</button>
+
+                            <button class="silhouette-trigger font-display text-4xl md:text-6xl text-left uppercase tracking-tighter outline-text-hover opacity-50 hover:opacity-100 py-2" data-cat="tshirt">T-Shirt</button>
+
+                            <button class="silhouette-trigger font-display text-4xl md:text-6xl text-left uppercase tracking-tighter outline-text-hover opacity-50 hover:opacity-100 py-2" data-cat="oversized">Oversized T-Shirt</button>
+
+                            <button class="silhouette-trigger font-display text-4xl md:text-6xl text-left uppercase tracking-tighter outline-text-hover opacity-50 hover:opacity-100 py-2" data-cat="hoodie">Hoodie</button>
+
+                            <button class="silhouette-trigger font-display text-4xl md:text-6xl text-left uppercase tracking-tighter outline-text-hover opacity-50 hover:opacity-100 py-2" data-cat="denim">Denim Jacket</button>
+
+                            <button class="silhouette-trigger font-display text-4xl md:text-6xl text-left uppercase tracking-tighter outline-text-hover opacity-50 hover:opacity-100 py-2" data-cat="jeans">Wide-Leg Blue Jeans</button>
+
+                            <button class="silhouette-trigger font-display text-4xl md:text-6xl text-left uppercase tracking-tighter outline-text-hover opacity-50 hover:opacity-100 py-2" data-cat="cargo">White Cargo Pant</button>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- Visual & Atmosphere Area (Right) -->
+
+                    <div class="lg:col-span-8 relative min-h-[60vh] lg:min-h-full border-l border-white/5 lg:pl-12 hover-trigger" data-cursor="view">
+
+                        
+
+                        <!-- Content Container -->
+
+                        <div id="silhouette-display" class="relative w-full h-full overflow-hidden">
+
+                            <!-- Panels injected by JS -->
+
+                        </div>
+
+
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- CTA -->
+
+        <section class="py-64 bg-void text-center">
+
+            <div class="magnetic-wrap inline-block hover-trigger" data-cursor="expand">
+
+                <a href="#" class="inline-block group relative py-4">
+
+                    <span class="font-display text-5xl md:text-9xl text-bone relative z-10 opacity-40 group-hover:opacity-100 transition-opacity duration-1000 tracking-tightest">ENTER THE ARCHIVE</span>
+
+                    <div class="absolute bottom-0 left-0 w-full h-[1px] bg-white/5">
+
+                        <div class="w-0 h-full bg-acid group-hover:w-full transition-all duration-1000 ease-expo"></div>
+
+                    </div>
+
+                </a>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- FOOTER -->
+
+        <footer class="bg-void border-t border-white/5 pt-32 pb-12 px-6 md:px-12">
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-12 mb-48">
+
+                <div class="col-span-2 md:col-span-1">
+
+                    <h4 class="font-display text-2xl mb-12 text-bone opacity-70 tracking-tight">Index</h4>
+
+                    <ul class="space-y-6 text-[10px] text-gray-600 font-mono tracking-widest uppercase">
+
+                        <li><a href="#" class="hover:text-acid transition-colors duration-500 block hover:translate-x-2 transition-transform">Shop All</a></li>
+
+                        <li><a href="#" class="hover:text-acid transition-colors duration-500 block hover:translate-x-2 transition-transform">Collections</a></li>
+
+                        <li><a href="#" class="hover:text-acid transition-colors duration-500 block hover:translate-x-2 transition-transform">Editorials</a></li>
+
+                        <li><a href="#" class="hover:text-acid transition-colors duration-500 block hover:translate-x-2 transition-transform">About</a></li>
+
+                    </ul>
+
+                </div>
+
+                <div class="col-span-2 md:col-span-1">
+
+                    <h4 class="font-display text-2xl mb-12 text-bone opacity-70 tracking-tight">Legal</h4>
+
+                    <ul class="space-y-6 text-[10px] text-gray-600 font-mono tracking-widest uppercase">
+
+                        <li><a href="#" class="hover:text-acid transition-colors duration-500 block hover:translate-x-2 transition-transform">Terms of Silence</a></li>
+
+                        <li><a href="#" class="hover:text-acid transition-colors duration-500 block hover:translate-x-2 transition-transform">Shipping</a></li>
+
+                        <li><a href="#" class="hover:text-acid transition-colors duration-500 block hover:translate-x-2 transition-transform">Returns</a></li>
+
+                    </ul>
+
+                </div>
+
+                <div class="col-span-2 md:col-span-2 flex flex-col justify-between">
+
+                    <p class="font-display text-3xl md:text-6xl text-gray-800 leading-[1.1] tracking-tighter">
+
+                        Designed for the few.<br>Understood by fewer.
+
+                    </p>
+
+                    <div class="mt-24">
+
+                        <input type="email" placeholder="EMAIL ADDRESS" class="bg-transparent border-b border-white/5 w-full py-6 text-[10px] font-mono focus:outline-none focus:border-acid transition-colors duration-700 text-bone uppercase placeholder:text-gray-800 tracking-widest">
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            
+
+            <div class="flex justify-between items-end text-[9px] text-gray-700 font-mono uppercase tracking-[0.25em]">
+
+                <span>© 2024 VOID / FORM STUDIO</span>
+
+                <span class="hidden md:inline opacity-30">SCROLL TO ASCEND</span>
+
+                <span>EARTH</span>
+
+            </div>
+
+        </footer>
+
+    </main>
+
+
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", () => {
+
+            gsap.registerPlugin(ScrollTrigger);
+
+            
+
+            // 1. Lenis Smooth Scroll - HEAVY & LUXURIOUS
+
+            const lenis = new Lenis({
+
+                duration: 2.0, 
+
+                easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+
+                direction: 'vertical',
+
+                gestureDirection: 'vertical',
+
+                smooth: true,
+
+                mouseMultiplier: 0.6, 
+
+                smoothTouch: false,
+
+                touchMultiplier: 1.5,
+
+            });
+
+
+
+            function raf(time) {
+
+                lenis.raf(time);
+
+                requestAnimationFrame(raf);
+
+            }
+
+            requestAnimationFrame(raf);
+
+            
+
+            // 2. Preloader - CINEMATIC
+
+            const tlLoader = gsap.timeline();
+
+            let progress = { value: 0 };
+
+            
+
+            tlLoader.to(progress, {
+
+                value: 100,
+
+                duration: 2,
+
+                ease: "power2.inOut",
+
+                onUpdate: () => {
+
+                    document.getElementById('loader-progress').innerText = Math.round(progress.value).toString().padStart(2, '0');
+
+                }
+
+            })
+
+            .to("#loader-progress", {
+
+                y: -100,
+
+                duration: 1.2,
+
+                ease: "power4.inOut"
+
+            })
+
+            .to("#preloader", {
+
+                height: 0,
+
+                duration: 1.5,
+
+                ease: "expo.inOut"
+
+            }, "-=0.5")
+
+            // Hero Reveals
+
+            .to(".hero-reveal", {
+
+                y: 0,
+
+                duration: 1.8,
+
+                stagger: 0.2,
+
+                ease: "power4.out"
+
+            }, "-=1.0")
+
+            .to(".hero-sub", {
+
+                opacity: 1,
+
+                y: 0,
+
+                duration: 1.5,
+
+                ease: "power3.out"
+
+            }, "-=1.2");
+
+
+
+
+
+            // 3. Custom Cursor & Magnetic Effect
+
+            const cursor = document.getElementById('cursor');
+
+            const magnetics = document.querySelectorAll('.magnetic-wrap');
+
+            let mouseX = 0;
+
+            let mouseY = 0;
+
+            let cursorX = 0;
+
+            let cursorY = 0;
+
+
+
+            document.addEventListener('mousemove', (e) => {
+
+                mouseX = e.clientX;
+
+                mouseY = e.clientY;
+
+                
+
+                // Magnetic Pull Logic
+
+                magnetics.forEach(wrap => {
+
+                    const rect = wrap.getBoundingClientRect();
+
+                    const centerX = rect.left + rect.width / 2;
+
+                    const centerY = rect.top + rect.height / 2;
+
+                    const dist = Math.hypot(e.clientX - centerX, e.clientY - centerY);
+
+                    const triggerDist = rect.width * 2; // Trigger range
+
+
+
+                    if (dist < triggerDist) {
+
+                        const pullStrength = 0.3; // Strength of pull
+
+                        const magnetX = (e.clientX - centerX) * pullStrength;
+
+                        const magnetY = (e.clientY - centerY) * pullStrength;
+
+                        
+
+                        gsap.to(wrap, {
+
+                            x: magnetX,
+
+                            y: magnetY,
+
+                            duration: 0.5,
+
+                            ease: "power2.out"
+
+                        });
+
+                    } else {
+
+                        gsap.to(wrap, {
+
+                            x: 0,
+
+                            y: 0,
+
+                            duration: 0.8,
+
+                            ease: "elastic.out(1, 0.3)"
+
+                        });
+
+                    }
+
+                });
+
+            });
+
+
+
+            // Smooth Cursor Follow
+
+            function animateCursor() {
+
+                cursorX += (mouseX - cursorX) * 0.12; 
+
+                cursorY += (mouseY - cursorY) * 0.12;
+
+                cursor.style.left = `${cursorX}px`;
+
+                cursor.style.top = `${cursorY}px`;
+
+                requestAnimationFrame(animateCursor);
+
+            }
+
+            animateCursor();
+
+
+
+            // Simplified cursor hover effect function
+
+            function updateHoverTriggers() {
+
+                 const triggers = document.querySelectorAll('.hover-trigger');
+
+                 triggers.forEach(trigger => {
+
+                    trigger.onmouseenter = () => {
+
+                        const type = trigger.getAttribute('data-cursor');
+
+                        cursor.classList.add('hovered');
+
+                        if (type === 'view') {
+
+                            cursor.innerHTML = '<span style="font-size:8px; color:#ccff00; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); letter-spacing: 2px;">VIEW</span>';
+
+                        }
+
+                        if (type === 'link') {
+
+                            cursor.style.mixBlendMode = "normal";
+
+                        }
+
+                    };
+
+                    trigger.onmouseleave = () => {
+
+                        cursor.classList.remove('hovered');
+
+                        cursor.innerHTML = '';
+
+                        cursor.style.mixBlendMode = "difference";
+
+                    };
+
+                 });
+
+            }
+
+            updateHoverTriggers();
+
+
+
+
+
+            // 4. Advanced Scroll Animations
+
+            
+
+            // Hero Image Parallax (Background)
+
+            gsap.to(".hero-img", {
+
+                scrollTrigger: {
+
+                    trigger: "body",
+
+                    start: "top top",
+
+                    end: "bottom top",
+
+                    scrub: true
+
+                },
+
+                y: 250, // Deeper parallax
+
+                scale: 1.1
+
+            });
+
+
+
+            // Text Reveals (Clip Path)
+
+            const manifestoLines = document.querySelectorAll('.manifesto-line');
+
+            manifestoLines.forEach(line => {
+
+                gsap.fromTo(line, 
+
+                    { y: "110%", rotate: 2 },
+
+                    {
+
+                        scrollTrigger: {
+
+                            trigger: line.parentElement,
+
+                            start: "top 85%",
+
+                        },
+
+                        y: "0%",
+
+                        rotate: 0,
+
+                        duration: 1.8,
+
+                        ease: "power4.out"
+
+                    }
+
+                );
+
+            });
+
+            
+
+            // Manifesto Body Fade
+
+            gsap.to(".manifesto-body", {
+
+                scrollTrigger: {
+
+                    trigger: ".manifesto-body",
+
+                    start: "top 80%",
+
+                },
+
+                opacity: 1,
+
+                y: 0,
+
+                duration: 2,
+
+                ease: "power3.out"
+
+            });
+
+
+
+            // Image Mask Reveals
+
+            const chapterImages = document.querySelectorAll('.chapter-img');
+
+            chapterImages.forEach(img => {
+
+                gsap.fromTo(img.parentElement,
+
+                    { clipPath: "polygon(0 0, 100% 0, 100% 0, 0 0)" }, // Top down reveal
+
+                    {
+
+                        scrollTrigger: {
+
+                            trigger: img.parentElement,
+
+                            start: "top 70%",
+
+                        },
+
+                        clipPath: "polygon(0 0, 100% 0, 100% 100%, 0% 100%)",
+
+                        duration: 1.5,
+
+                        ease: "power2.inOut"
+
+                    }
+
+                );
+
+                
+
+                // Scale out effect inside mask
+
+                gsap.fromTo(img,
+
+                    { scale: 1.3 },
+
+                    {
+
+                        scrollTrigger: {
+
+                            trigger: img.parentElement,
+
+                            start: "top bottom",
+
+                            end: "bottom top",
+
+                            scrub: 1
+
+                        },
+
+                        scale: 1.0,
+
+                        ease: "none"
+
+                    }
+
+                );
+
+            });
+
+
+
+            // Parallax Text Elements
+
+            const parallaxText = document.querySelectorAll('.parallax-text');
+
+            parallaxText.forEach(el => {
+
+                const speed = el.getAttribute('data-speed');
+
+                gsap.to(el, {
+
+                    scrollTrigger: {
+
+                        trigger: el,
+
+                        start: "top bottom",
+
+                        end: "bottom top",
+
+                        scrub: true
+
+                    },
+
+                    y: -100 * speed, // Move up slightly faster than scroll
+
+                    ease: "none"
+
+                });
+
+            });
+
+            
+
+            // Deep Parallax Wrappers (Composition Section)
+
+            const parallaxWrappers = document.querySelectorAll('.parallax-wrapper');
+
+            parallaxWrappers.forEach(el => {
+
+                const speed = parseFloat(el.getAttribute('data-speed'));
+
+                gsap.to(el, {
+
+                    scrollTrigger: {
+
+                        trigger: el.parentElement,
+
+                        start: "top bottom",
+
+                        end: "bottom top",
+
+                        scrub: 0
+
+                    },
+
+                    y: (i, target) => window.innerHeight * speed,
+
+                    ease: "none"
+
+                });
+
+            });
+
+
+
+            // Featured Piece Scale
+
+            gsap.to(".feature-img", {
+
+                scrollTrigger: {
+
+                    trigger: ".feature-img",
+
+                    start: "top bottom",
+
+                    end: "bottom top",
+
+                    scrub: true
+
+                },
+
+                scale: 1.0, // Zoom out from 1.1
+
+                filter: "brightness(0.6) grayscale(0.5)", // Brighten slightly
+
+                ease: "none"
+
+            });
+
+
+
+             // Slide Up Text
+
+             const slideUpText = document.querySelector('.animate-slide-up');
+
+             if(slideUpText) {
+
+                gsap.to(slideUpText, {
+
+                    scrollTrigger: {
+
+                        trigger: slideUpText,
+
+                        start: "top 95%",
+
+                    },
+
+                    y: 0,
+
+                    duration: 1.5,
+
+                    ease: "power3.out"
+
+                });
+
+             }
+
+             
+
+             // --- OMNISCALE MASTER KILLER SILHOUETTE SECTION LOGIC ---
+
+             const silhouetteData = {
+
+                cap: {
+
+                    img: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?q=80&w=2000&auto=format&fit=crop",
+
+                    line: "Above eye level.<br>Below permission.",
+
+                    product: "VOID CAP 001",
+
+                    thumb1: "https://images.unsplash.com/photo-1575713430154-15065c7c2595?q=80&w=400&auto=format&fit=crop"
+
+                },
+
+                goggles: {
+
+                    img: "https://images.unsplash.com/photo-1563907742043-34e8574100c6?q=80&w=2000&auto=format&fit=crop",
+
+                    line: "Distort the world.<br>Stay sharp.",
+
+                    product: "STEEL VISOR",
+
+                    thumb1: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?q=80&w=400&auto=format&fit=crop"
+
+                },
+
+                tshirt: {
+
+                    img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?q=80&w=2000&auto=format&fit=crop",
+
+                    line: "Nothing extra.<br>Everything exact.",
+
+                    product: "BASIC TEE V.2",
+
+                    thumb1: "https://images.unsplash.com/photo-1503341455253-b2e72333dbdb?q=80&w=400&auto=format&fit=crop"
+
+                },
+
+                oversized: {
+
+                    img: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?q=80&w=2000&auto=format&fit=crop",
+
+                    line: "Space is power.<br>Fill it slowly.",
+
+                    product: "DRAPE TUNIC",
+
+                    thumb1: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?q=80&w=400&auto=format&fit=crop"
+
+                },
+
+                hoodie: {
+
+                    img: "https://images.unsplash.com/photo-1556906781-9a412961c28c?q=80&w=2000&auto=format&fit=crop",
+
+                    line: "Closed off.<br>Fully loaded.",
+
+                    product: "HEAVY HOOD 400GSM",
+
+                    thumb1: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=400&auto=format&fit=crop"
+
+                },
+
+                denim: {
+
+                    img: "https://images.unsplash.com/photo-1623838804048-d9d885d5648d?q=80&w=2000&auto=format&fit=crop",
+
+                    line: "Structure over noise.",
+
+                    product: "OIL WASH JACKET",
+
+                    thumb1: "https://images.unsplash.com/photo-1605218427368-35497c36a298?q=80&w=400&auto=format&fit=crop"
+
+                },
+
+                jeans: {
+
+                    img: "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=2000&auto=format&fit=crop",
+
+                    line: "Move wide.<br>Stand firm.",
+
+                    product: "PLEATED WIDE LEG",
+
+                    thumb1: "https://images.unsplash.com/photo-1475178626620-a4d074967452?q=80&w=400&auto=format&fit=crop"
+
+                },
+
+                cargo: {
+
+                    img: "https://images.unsplash.com/photo-1517438476312-10d79c077509?q=80&w=2000&auto=format&fit=crop",
+
+                    line: "Utility with intent.",
+
+                    product: "TECH CARGO V.1",
+
+                    thumb1: "https://images.unsplash.com/photo-1552160753-117159d7419f?q=80&w=400&auto=format&fit=crop"
+
+                }
+
+             };
+
+
+
+             const displayContainer = document.getElementById('silhouette-display');
+
+             const triggers = document.querySelectorAll('.silhouette-trigger');
+
+             let currentCategory = null;
+
+             let isAnimating = false;
+
+
+
+             // Initialize Panels (Hidden by default)
+
+             Object.keys(silhouetteData).forEach(key => {
+
+                 const data = silhouetteData[key];
+
+                 const panel = document.createElement('div');
+
+                 panel.className = `silhouette-panel flex flex-col justify-between h-full absolute top-0 left-0 w-full`;
+
+                 panel.id = `panel-${key}`;
+
+                 
+
+                 // Initial state: Hidden
+
+                 gsap.set(panel, { autoAlpha: 0, zIndex: 0 });
+
+
+
+                 panel.innerHTML = `
+
+                    <div class="relative w-full h-[60%] lg:h-[75%] overflow-hidden bg-concrete/20 panel-img-container">
+
+                        <img src="${data.img}" class="w-full h-full object-cover filter grayscale brightness-75 contrast-125 transition-all duration-700 panel-main-img origin-center" alt="${key}">
+
+                        <div class="absolute bottom-0 left-0 w-full p-6 bg-gradient-to-t from-black/80 to-transparent">
+
+                            <p class="font-display text-4xl md:text-5xl text-bone tracking-tighter killer-text panel-line opacity-0 translate-y-4 leading-[1.1]">${data.line}</p>
+
+                        </div>
+
+                    </div>
+
+                    
+
+                    <div class="flex items-end justify-between mt-8 h-[20%] border-t border-white/5 pt-6 panel-details opacity-0">
+
+                        <div class="flex gap-6 items-center">
+
+                            <div class="w-24 h-24 bg-white/5 overflow-hidden hidden md:block border border-white/5">
+
+                                <img src="${data.thumb1}" class="w-full h-full object-cover opacity-60 grayscale">
+
+                            </div>
+
+                            <div>
+
+                                <span class="font-mono text-[9px] text-acid tracking-widest block mb-2 opacity-70">FEATURED PIECE</span>
+
+                                <h4 class="font-display text-2xl text-bone uppercase tracking-tight">${data.product}</h4>
+
+                            </div>
+
+                        </div>
+
+                        <a href="#" class="font-mono text-[10px] uppercase tracking-[0.2em] text-gray-400 hover:text-acid transition-colors border-b border-transparent hover:border-acid pb-1">View Piece</a>
+
+                    </div>
+
+                 `;
+
+                 displayContainer.appendChild(panel);
+
+             });
+
+
+
+             // GSAP Master Sequence Function
+
+             const switchSilhouette = (newCat) => {
+
+                 if (isAnimating || currentCategory === newCat) return;
+
+                 isAnimating = true;
+
+                 
+                 // Lock the entire list during transition
+                 const list = document.getElementById('silhouette-list');
+                 list.style.pointerEvents = "none";
+
+
+
+                 const oldPanel = currentCategory ? document.getElementById(`panel-${currentCategory}`) : null;
+
+                 const newPanel = document.getElementById(`panel-${newCat}`);
+
+                 const newMainImg = newPanel.querySelector('.panel-main-img');
+
+                 const newLine = newPanel.querySelector('.panel-line');
+
+                 const newDetails = newPanel.querySelector('.panel-details');
+
+
+
+                 const tl = gsap.timeline({
+
+                     onComplete: () => {
+
+                         isAnimating = false;
+
+                         currentCategory = newCat;
+                         
+                         // Update active state UI
+                         const activeTrigger = document.querySelector(`.silhouette-trigger[data-cat="${newCat}"]`);
+                         if (activeTrigger) {
+                             triggers.forEach(t => {
+                                 t.classList.remove('active', 'opacity-100', 'translate-x-4');
+                                 t.classList.add('opacity-50');
+                                 t.style.webkitTextStroke = "1px rgba(255,255,255,0.3)";
+                                 t.style.color = "transparent";
+                             });
+                             activeTrigger.classList.add('active', 'opacity-100', 'translate-x-4');
+                             activeTrigger.classList.remove('opacity-50');
+                             activeTrigger.style.webkitTextStroke = "0px";
+                             activeTrigger.style.color = "#d4d4d4";
+                         }
+                         
+                         // Unlock the list after transition
+                         list.style.pointerEvents = "auto";
+
+                     }
+
+                 });
+
+
+
+                 // 1. EXIT SEQUENCE (Dominance Move)
+
+                 if (oldPanel) {
+
+                     const oldImg = oldPanel.querySelector('.panel-main-img');
+
+                     const oldLine = oldPanel.querySelector('.panel-line');
+
+                     const oldDetails = oldPanel.querySelector('.panel-details');
+
+
+
+                     tl.to(oldDetails, { autoAlpha: 0, duration: 0.4, ease: "power2.in" }, 0)
+
+                       .to(oldLine, { y: -20, autoAlpha: 0, duration: 0.5, ease: "power2.in" }, 0)
+
+                       .to(oldImg, { scale: 0.92, filter: "grayscale(100%) blur(8px) brightness(0.5)", duration: 0.9, ease: "power2.inOut" }, 0)
+
+                       .set(oldPanel, { autoAlpha: 0, zIndex: 0 }); // Hide after
+
+                 }
+
+
+
+                 // 2. VOID STATE (200ms of darkness)
+
+                 // We start the entry 0.2s *after* the previous one has effectively started receding, 
+
+                 // effectively leaving a gap if we time it relative to the end of the full transition.
+
+                 // However, "Darkness" implies visual absence. 
+
+                 // The old one takes 0.9s. Let's start the new one at 0.9s + 0.2s = 1.1s absolute, 
+
+                 // or effectively relative to the old timeline. 
+
+                 // To make it fluid but detached, let's append.
+
+                 
+
+                 const insertionTime = oldPanel ? ">+0.2" : 0; // 200ms void state
+
+
+
+                 // 3. ENTRY SEQUENCE (Image Arrival)
+
+                 tl.set(newPanel, { autoAlpha: 1, zIndex: 10 }, insertionTime) 
+
+                   .fromTo(newMainImg, 
+
+                        { scale: 0.96, filter: "grayscale(100%) blur(6px) brightness(0.5)" },
+
+                        { scale: 1.0, filter: "grayscale(100%) blur(0px) brightness(1)", duration: 1.2, ease: "power2.out" }
+
+                   );
+
+
+
+                 // 4. TENSION GAP (400-600ms Silence)
+
+                 // 0.5s duration where nothing happens
+
+                 tl.to({}, { duration: 0.5 }); 
+
+
+
+                 // 5. TEXT SUBMISSION (Late, Quiet, Dominant)
+
+                 tl.fromTo(newLine, 
+
+                      { y: 20, autoAlpha: 0 }, 
+
+                      { y: 0, autoAlpha: 1, duration: 0.8, ease: "power2.out" }
+
+                 );
+
+                 
+
+                 // 6. DETAILS REVEAL
+
+                 tl.fromTo(newDetails,
+
+                      { autoAlpha: 0 },
+
+                      { autoAlpha: 1, duration: 0.8, ease: "power2.out" }, "-=0.6"
+
+                 );
+
+             };
+
+
+
+             // Initial Load
+
+             switchSilhouette('cap');
+
+             
+             // Update active state UI helper
+             const updateActiveUI = (activeTrigger) => {
+                 triggers.forEach(t => {
+                     t.classList.remove('active', 'opacity-100', 'translate-x-4');
+                     t.classList.add('opacity-50');
+                     t.style.webkitTextStroke = "1px rgba(255,255,255,0.3)";
+                     t.style.color = "transparent";
+                 });
+                 
+                 if (activeTrigger) {
+                     activeTrigger.classList.add('active', 'opacity-100', 'translate-x-4');
+                     activeTrigger.classList.remove('opacity-50');
+                     activeTrigger.style.webkitTextStroke = "0px";
+                     activeTrigger.style.color = "#d4d4d4";
+                 }
+             };
+
+
+
+             // Interaction Logic - Hover = Visual Feedback Only
+
+             triggers.forEach(trigger => {
+
+                 // Hover: Visual feedback only (no transitions)
+                 trigger.addEventListener('mouseenter', () => {
+                     if (isAnimating) return;
+                     if (trigger.classList.contains('active')) return;
+                     
+                     trigger.classList.add('opacity-100');
+                     trigger.classList.remove('opacity-50');
+                 });
+
+                 trigger.addEventListener('mouseleave', () => {
+                     if (trigger.classList.contains('active')) return;
+                     
+                     trigger.classList.add('opacity-50');
+                     trigger.classList.remove('opacity-100');
+                 });
+
+                 // Click: The only authority for transitions
+                 trigger.addEventListener('click', (e) => {
+                     e.preventDefault();
+                     if (isAnimating) return;
+
+                     const cat = trigger.getAttribute('data-cat');
+                     if (currentCategory === cat) return;
+
+                     // Update UI immediately
+                     updateActiveUI(trigger);
+                     
+                     // Fire transition
+                     switchSilhouette(cat);
+                 });
+             });
+             
+             // Set initial active state
+             const initialTrigger = document.querySelector('.silhouette-trigger[data-cat="cap"]');
+             if (initialTrigger) {
+                 updateActiveUI(initialTrigger);
+             }
+
+        });
+
+    </script>
+
+</body>
+
+</html>
+
